@@ -1,0 +1,138 @@
+<nav class="migalhas" aria-label="Caminho">
+  <a routerLink="/">Painel</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ dados()?.api?.name ?? 'API' }}</span>
+</nav>
+
+@if (erro(); as mensagem) {
+  <p class="aviso" role="alert">{{ mensagem }}</p>
+}
+
+@if (dados(); as d) {
+  <header class="cabecalho">
+    <div class="cabecalho__texto">
+      <h1>{{ d.api.name }}</h1>
+      <p class="url mono">{{ d.api.url }}</p>
+      <p class="meta">
+        Checada a cada {{ d.api.intervalSeconds }} s · espera HTTP {{ d.api.expectedStatus }}
+        @if (!d.api.active) {
+          · <span class="etiqueta">Pausada</span>
+        }
+      </p>
+    </div>
+
+    <div class="cabecalho__acoes">
+      @if (d.estado) {
+        <app-estado-indicador [estado]="d.estado.estado" />
+        <p class="ultima">Última checagem {{ tempoRelativo(d.estado.ultimaChecagem?.checkedAt) }}</p>
+      }
+      <div class="botoes">
+        <button type="button" class="botao botao--fantasma" (click)="atualizar()" [disabled]="carregando()">
+          Atualizar
+        </button>
+        <a class="botao botao--fantasma" [routerLink]="['/apis', d.api.id, 'editar']">Editar</a>
+        @if (!confirmandoExclusao()) {
+          <button type="button" class="botao botao--perigo-leve" (click)="pedirExclusao()">Excluir</button>
+        } @else {
+          <button type="button" class="botao botao--perigo" (click)="excluir()" [disabled]="excluindo()">
+            {{ excluindo() ? 'Excluindo…' : 'Confirmar exclusão' }}
+          </button>
+          <button type="button" class="botao botao--fantasma" (click)="confirmandoExclusao.set(false)">
+            Cancelar
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="periodos" role="group" aria-label="Período">
+    @for (opcao of periodos; track opcao.horas) {
+      <button
+        type="button"
+        class="periodos__opcao"
+        [class.periodos__opcao--ativa]="horas() === opcao.horas"
+        [attr.aria-pressed]="horas() === opcao.horas"
+        (click)="escolherPeriodo(opcao.horas)"
+      >
+        {{ opcao.rotulo }}
+      </button>
+    }
+  </div>
+
+  <section class="indicadores" aria-label="Indicadores do período">
+    <div class="indicador">
+      <span class="indicador__rotulo">Disponibilidade</span>
+      <span class="indicador__valor mono">{{ formatarPercentual(d.resumo.uptimePercent) }}</span>
+      <span class="indicador__detalhe">{{ d.resumo.successfulChecks }} de {{ d.resumo.totalChecks }} checagens</span>
+    </div>
+    <div class="indicador">
+      <span class="indicador__rotulo">Latência média</span>
+      <span class="indicador__valor mono">{{ formatarMs(d.resumo.averageLatencyMs) }}</span>
+      <span class="indicador__detalhe">só checagens com resposta</span>
+    </div>
+    <div class="indicador">
+      <span class="indicador__rotulo">Latência p95</span>
+      <span class="indicador__valor mono">{{ formatarMs(d.resumo.p95LatencyMs) }}</span>
+      <span class="indicador__detalhe">95% das respostas são mais rápidas</span>
+    </div>
+    <div class="indicador">
+      <span class="indicador__rotulo">Falhas</span>
+      <span class="indicador__valor mono" [class.indicador__valor--ruim]="falhasNoPeriodo() > 0">
+        {{ falhasNoPeriodo() }}
+      </span>
+      <span class="indicador__detalhe">no período selecionado</span>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="titulo-latencia">
+    <div class="bloco__cabecalho">
+      <h2 id="titulo-latencia">Latência</h2>
+      <span class="legenda">
+        <span class="legenda__item"><span class="legenda__ponto"></span>resposta</span>
+        <span class="legenda__item"><span class="legenda__falha"></span>falha</span>
+        <span class="legenda__item"><span class="legenda__media"></span>média de {{ formatarMs(d.resumo.averageLatencyMs) }}</span>
+      </span>
+    </div>
+    <app-grafico-latencia [checagens]="d.checagens" />
+  </section>
+
+  <section class="bloco" aria-labelledby="titulo-checagens">
+    <div class="bloco__cabecalho">
+      <h2 id="titulo-checagens">Checagens</h2>
+      <span class="legenda mono">
+        mostrando {{ recentes().length }} de {{ d.checagens.length }}
+      </span>
+    </div>
+
+    @if (recentes().length === 0) {
+      <p class="vazio">Nenhuma checagem registrada neste período.</p>
+    } @else {
+      <div class="tabela">
+        <div class="tabela__cabecalho" aria-hidden="true">
+          <span>Quando</span>
+          <span>Resultado</span>
+          <span>Código</span>
+          <span>Latência</span>
+          <span>Detalhe</span>
+        </div>
+        @for (checagem of recentes(); track checagem.id) {
+          <div class="tabela__linha" [class.tabela__linha--falha]="!checagem.success">
+            <span class="mono" data-rotulo="Quando">{{ formatarDataHora(checagem.checkedAt) }}</span>
+            <span class="resultado">
+              <span class="resultado__marca" aria-hidden="true"></span>
+              {{ checagem.success ? 'Sucesso' : 'Falha' }}
+            </span>
+            <span class="mono" data-rotulo="Código">{{ checagem.statusCode ?? '—' }}</span>
+            <span class="mono" data-rotulo="Latência">{{ formatarMs(checagem.responseTimeMs) }}</span>
+            <span class="detalhe" data-rotulo="Detalhe">{{ checagem.errorMessage ?? '' }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+} @else if (!erro()) {
+  <div class="esqueleto" aria-hidden="true">
+    <span></span>
+    <span></span>
+  </div>
+}

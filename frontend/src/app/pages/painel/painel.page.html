@@ -1,0 +1,90 @@
+<header class="cabecalho">
+  <div>
+    <p class="kicker">Visão geral</p>
+    <h1>Painel</h1>
+    <p class="subtitulo">
+      @if (atualizadoEm(); as hora) {
+        Atualizado às {{ formatarHora(hora) }} · recarrega sozinho a cada {{ intervaloSegundos }} s
+      } @else {
+        Carregando as APIs…
+      }
+    </p>
+  </div>
+
+  <label class="busca">
+    <span class="sr-only">Filtrar por nome ou URL</span>
+    <input
+      type="search"
+      placeholder="Filtrar por nome ou URL"
+      [value]="filtro()"
+      (input)="aoFiltrar($event)"
+    />
+  </label>
+</header>
+
+@if (erro(); as mensagem) {
+  <p class="aviso" role="alert">{{ mensagem }}</p>
+}
+
+@if (apis(); as lista) {
+  <section class="resumo" aria-label="Contagem por estado">
+    @for (item of resumo(); track item.estado) {
+      <div class="resumo__item" [attr.data-estado]="item.estado">
+        <span class="resumo__numero">{{ item.total }}</span>
+        <span class="resumo__rotulo">{{ rotulos[item.estado] }}</span>
+      </div>
+    }
+  </section>
+
+  @if (lista.length === 0) {
+    <div class="vazio">
+      <p class="vazio__titulo">Nenhuma API monitorada ainda.</p>
+      <p>Cadastre a primeira para começar as checagens periódicas.</p>
+      <a class="botao botao--primario" routerLink="/apis/nova">Cadastrar API</a>
+    </div>
+  } @else {
+    <section class="lista" aria-label="APIs monitoradas">
+      <div class="lista__cabecalho" aria-hidden="true">
+        <span>API</span>
+        <span>Estado</span>
+        <span>Código</span>
+        <span>Latência</span>
+        <span>Última checagem</span>
+        <span></span>
+      </div>
+
+      @for (api of visiveis(); track api.id) {
+        <a
+          class="lista__linha"
+          [routerLink]="['/apis', api.id]"
+          [attr.data-estado]="api.estado"
+          [class.lista__linha--inativa]="!api.active"
+        >
+          <span class="col-api">
+            <strong>{{ api.name }}</strong>
+            <span class="url mono">{{ api.url }}</span>
+          </span>
+          <span class="col-estado">
+            @if (api.active) {
+              <app-estado-indicador [estado]="api.estado" />
+            } @else {
+              <span class="etiqueta">Pausada</span>
+            }
+          </span>
+          <span class="lista__meta">
+            <span class="mono" data-rotulo="Código">{{ api.ultimaChecagem?.statusCode ?? '—' }}</span>
+            <span class="mono" data-rotulo="Latência">{{ formatarMs(api.ultimaChecagem?.responseTimeMs) }}</span>
+            <span data-rotulo="Última">{{ tempoRelativo(api.ultimaChecagem?.checkedAt) }}</span>
+          </span>
+          <span class="seta" aria-hidden="true">→</span>
+        </a>
+      } @empty {
+        <p class="sem-resultado">Nenhuma API corresponde a “{{ filtro() }}”.</p>
+      }
+    </section>
+  }
+} @else if (!erro()) {
+  <div class="esqueleto" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+}

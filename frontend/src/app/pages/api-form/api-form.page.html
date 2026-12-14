@@ -1,0 +1,88 @@
+<nav class="migalhas" aria-label="Caminho">
+  <a routerLink="/">Painel</a>
+  <span aria-hidden="true">/</span>
+  @if (editando) {
+    <a [routerLink]="['/apis', id()]">Detalhe</a>
+    <span aria-hidden="true">/</span>
+    <span>Editar</span>
+  } @else {
+    <span>Nova API</span>
+  }
+</nav>
+
+<header class="cabecalho">
+  <p class="kicker">{{ editando ? 'Alterar cadastro' : 'Cadastro' }}</p>
+  <h1>{{ editando ? 'Editar API' : 'Nova API' }}</h1>
+  <p class="subtitulo">
+    A checagem começa no próximo ciclo do agendador. Uma API é considerada fora do ar após três falhas seguidas.
+  </p>
+</header>
+
+@if (erroGeral(); as mensagem) {
+  <p class="aviso" role="alert">{{ mensagem }}</p>
+}
+
+@if (!carregando()) {
+  <form class="formulario" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <div class="campo" [class.campo--erro]="mensagem('name')">
+      <label for="name">Nome</label>
+      <input id="name" formControlName="name" autocomplete="off" placeholder="Ex.: Pagamentos" />
+      <small class="ajuda">Único entre as APIs monitoradas. Até {{ limites.MAX_NOME }} caracteres.</small>
+      @if (mensagem('name'); as erro) {
+        <small class="erro" role="alert">{{ erro }}</small>
+      }
+    </div>
+
+    <div class="campo" [class.campo--erro]="mensagem('url')">
+      <label for="url">URL</label>
+      <input
+        id="url"
+        type="url"
+        formControlName="url"
+        class="mono"
+        inputmode="url"
+        autocomplete="off"
+        placeholder="https://api.exemplo.com/health"
+      />
+      @if (mensagem('url'); as erro) {
+        <small class="erro" role="alert">{{ erro }}</small>
+      }
+    </div>
+
+    <div class="linha">
+      <div class="campo" [class.campo--erro]="mensagem('intervalSeconds')">
+        <label for="intervalSeconds">Intervalo (segundos)</label>
+        <input id="intervalSeconds" type="number" formControlName="intervalSeconds" class="mono" [min]="limites.MIN_INTERVALO" />
+        <small class="ajuda">Mínimo de {{ limites.MIN_INTERVALO }} s.</small>
+        @if (mensagem('intervalSeconds'); as erro) {
+          <small class="erro" role="alert">{{ erro }}</small>
+        }
+      </div>
+
+      <div class="campo" [class.campo--erro]="mensagem('expectedStatus')">
+        <label for="expectedStatus">Status HTTP esperado</label>
+        <input id="expectedStatus" type="number" formControlName="expectedStatus" class="mono" min="100" max="599" />
+        <small class="ajuda">Normalmente 200.</small>
+        @if (mensagem('expectedStatus'); as erro) {
+          <small class="erro" role="alert">{{ erro }}</small>
+        }
+      </div>
+    </div>
+
+    <label class="alternar">
+      <input type="checkbox" formControlName="active" />
+      <span class="alternar__trilho" aria-hidden="true"></span>
+      <span>
+        <strong>Checagens ativas</strong>
+        <small>APIs pausadas continuam cadastradas, mas não são checadas.</small>
+      </span>
+    </label>
+
+    <div class="acoes">
+      <button type="submit" class="botao botao--primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando…' : editando ? 'Salvar alterações' : 'Cadastrar API' }}
+      </button>
+      <a class="botao botao--fantasma" routerLink="/">Cancelar</a>
+    </div>
+  </form>
+}

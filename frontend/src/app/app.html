@@ -1,0 +1,26 @@
+<header class="topo">
+  <div class="topo__interno">
+    <a routerLink="/" class="marca">
+      <span class="marca__pulso" aria-hidden="true"></span>
+      <span class="marca__nome">Monitor de APIs</span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <a routerLink="/" routerLinkActive="nav__link--ativo" [routerLinkActiveOptions]="{ exact: true }" class="nav__link">
+        Painel
+      </a>
+      <a routerLink="/apis/nova" routerLinkActive="nav__link--ativo" class="nav__link nav__link--destaque">
+        Nova API
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
+
+<footer class="rodape">
+  <span class="mono">backend em localhost:8080</span>
+  <span>Dados atualizados pelo agendador do próprio monitor.</span>
+</footer>

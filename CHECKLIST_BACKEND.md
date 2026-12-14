@@ -2,7 +2,7 @@
 
 Base atual: Spring Boot 4.1.1, Java 21, Maven. Já estão no `pom.xml`: Actuator, Data JPA, Security, Micrometer Prometheus, PostgreSQL, Lombok, Docker Compose support, Testcontainers e JaCoCo.
 
-Última atualização: 11/11/2026. Testes: 75 passando e cobertura de linhas de 95,7% (`./mvnw verify`, mínimo de 85%). Itens que dependem de ação fora do código (executar o CI no GitHub, capturas de tela) continuam abertos e estão anotados.
+Última atualização: 17/11/2026. Testes: 75 passando e cobertura de linhas de 95,7% (`./mvnw verify`, mínimo de 85%). CI no GitHub Actions verde (run #2, commit `20bc35b`). Itens que dependem de ação fora do código (capturas de tela) continuam abertos e estão anotados.
 
 ## 0. Ajustes no projeto existente
 
@@ -96,7 +96,7 @@ Base atual: Spring Boot 4.1.1, Java 21, Maven. Já estão no `pom.xml`: Actuator
 - [x] Workflow `.github/workflows/backend-ci.yml`: checkout, JDK 21 (Temurin), `./mvnw -B verify` a cada push e PR
 - [x] Cache do Maven
 - [x] Publicar relatório de testes e cobertura como artefato
-- [ ] Workflow executado com sucesso no GitHub (depende de fazer push; o build local equivalente já passa)
+- [x] Workflow executado com sucesso no GitHub (run #2, push na `main`, commit `20bc35b`)
 - [x] Badge de build no README (aparece depois do primeiro run no GitHub)
 
 ## 11. Documentação e entrega
@@ -111,4 +111,4 @@ Base atual: Spring Boot 4.1.1, Java 21, Maven. Já estão no `pom.xml`: Actuator
 - [x] Cadastro, checagem periódica, alerta de três falhas e histórico funcionando (histórico lido pelos endpoints do painel)
 - [x] Derrubar uma API monitorada muda o estado para `DOWN` e aparece no endpoint de status (coberto no teste de fluxo completo)
 - [x] Métricas chegam ao Prometheus e ao Grafana (verificado pelas APIs do Prometheus e do Grafana; a visualização do dashboard ainda não foi conferida por captura de tela)
-- [ ] Testes e pipeline de CI passando no GitHub (testes passam localmente; falta rodar o workflow após o push)
+- [x] Testes e pipeline de CI passando no GitHub (run #2 concluído com `success`)

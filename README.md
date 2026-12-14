@@ -4,7 +4,7 @@
 
 Backend em Java 21 e Spring Boot 4.1.1 que monitora APIs: faz checagens HTTP periódicas, grava o histórico no PostgreSQL, marca uma API como `DOWN` após três falhas seguidas e expõe métricas para Prometheus e Grafana.
 
-O frontend em Angular ainda não foi iniciado; ele só começa depois que o backend estiver completo. O plano está em [projeto_painel_monitoramento_apis.md](projeto_painel_monitoramento_apis.md), o andamento detalhado em [CHECKLIST_BACKEND.md](CHECKLIST_BACKEND.md), e o procedimento de diagnóstico em [RUNBOOK.md](RUNBOOK.md).
+O painel em Angular fica em [`frontend/`](frontend/README.md). O plano está em [projeto_painel_monitoramento_apis.md](projeto_painel_monitoramento_apis.md), o andamento detalhado em [CHECKLIST_BACKEND.md](CHECKLIST_BACKEND.md), e o procedimento de diagnóstico em [RUNBOOK.md](RUNBOOK.md).
 
 ## Arquitetura
 
@@ -22,7 +22,7 @@ flowchart LR
     PB -- GET --> ALV[APIs monitoradas]
     HC -- grava --> DB[(PostgreSQL)]
     MT -- /actuator/prometheus --> PROM[Prometheus] --> GRAF[Grafana]
-    PAINEL[Painel Angular - pendente] -. consome .-> API
+    PAINEL[Painel Angular] -. consome .-> API
 ```
 
 A regra de alerta e o agendador não dependem do banco nem do Micrometer: eles falam com portas (`application/port`), e os adaptadores ficam em `infrastructure`.
@@ -42,11 +42,11 @@ A regra de alerta e o agendador não dependem do banco nem do Micrometer: eles f
 - Dockerfile do backend e pilha completa no Docker Compose (backend, PostgreSQL, Prometheus e Grafana com dashboard provisionado).
 - Testes (75): unitários, de controller, de persistência e de fluxo completo, todos com PostgreSQL real via Testcontainers. Cobertura de linhas de 95,7%, com mínimo de 85% no build.
 - CI no GitHub Actions (`.github/workflows/backend-ci.yml`).
+- Painel Angular em `frontend/`: lista de APIs com estado ao vivo, detalhe com indicadores e gráfico de latência, e cadastro com edição e exclusão.
 
 **Pendente**
 
 - Capturas de tela do Grafana e do Swagger para este README (feitas manualmente).
-- Frontend Angular (próxima etapa, depois do backend completo).
 
 **Conhecido**
 
@@ -96,6 +96,18 @@ Acesse também:
 
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Saúde: `http://localhost:8080/actuator/health`
+
+### Frontend (painel Angular)
+
+Com o backend rodando em `localhost:8080`:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+O painel abre em `http://localhost:4200` e atualiza sozinho a cada 15 s. O CORS do backend já libera essa origem.
 
 ## Endpoints
 
